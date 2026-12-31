@@ -45,7 +45,7 @@ nav button[aria-current=page]{color:#fff;border-bottom-color:#f4745a}
 main{padding-block:24px 72px}
 .head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
-@media(max-width:760px){header .wrap{min-height:52px;justify-content:space-between;gap:10px}#hide{min-height:40px}nav{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--top);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{padding:0;min-height:58px;font-size:16px;border-bottom:0;border-top:4px solid transparent}nav button[aria-current=page]{border-top-color:#f4745a}main{padding-bottom:110px}}
+@media(max-width:760px){header .wrap{min-height:52px;justify-content:space-between;gap:10px}#hide{min-height:40px}nav{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--top);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding-bottom:env(safe-area-inset-bottom,0px)}nav button{padding:0;white-space:nowrap;min-height:58px;font-size:16px;border-bottom:0;border-top:4px solid transparent}nav button[aria-current=page]{border-top-color:#f4745a}main{padding-bottom:110px}}
 </style>
 <header><div class="wrap"><h1><a href="../" style="color:inherit;text-decoration:none" aria-label="첫 화면으로">&larr;&nbsp; 빅터박의 낙찰장부</a></h1><button id="hide" data-act="hide" hidden>금액 숨기기</button>
 <nav aria-label="메뉴"><button data-tab="home">홈</button><button data-tab="auc">경매</button><button data-tab="props">자산</button><button data-tab="rent">월세</button></nav></div></header>
@@ -193,7 +193,7 @@ const USTATE=['임대중','공실','매도중','계약됨','매도완료'];
 const CATS=['대출이자','관리비','세금','수리·인테리어','명도비','중개·법무비','공투 정산','월세 외 수입','기타','취득세','등기·법무비','중도상환수수료','매도 중개보수·부가세','매도 세금','입찰대리 수수료'];
 
 const S={duho:null,props:[],todos:[],ledger:[],rents:{},goals:{},snaps:{},cash:null,own:[],hide:false,deals:[],flip:{},bidders:[]};
-const NAVOF={duho:'props',table:'props',people:'props',calc:'props',plan:'home'};
+const NAVOF={table:'props',people:'props',calc:'props',plan:'home'};
 const V={allev:false,tab:'home',filter:'전체',sort:'price',month:today().slice(0,7),year:today().slice(0,4),done:false,calc:null,find:{on:false,open:false,q:{},res:null,busy:false}};
 let db=null,ready=false;
 
