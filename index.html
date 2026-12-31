@@ -2,14 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>내 프로그램</title>
+<title>빅터박의 작업실</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="내 프로그램">
+<meta name="apple-mobile-web-app-title" content="빅터박의 작업실">
 <meta name="theme-color" content="#141210">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; manifest-src 'self'; connect-src https://wpizjxgzwtnvpxrvbzah.supabase.co; base-uri 'none'; form-action 'none'">
@@ -52,7 +52,7 @@ dialog form{display:grid;gap:14px}dialog h2{font-size:20px}.b{display:flex;gap:8
 <main id="gate" hidden>
   <div class="art" aria-hidden="true"><svg viewBox="0 0 600 420" preserveAspectRatio="xMidYMax slice"><circle cx="452" cy="118" r="46" fill="#f4745a"/><path d="M0 300h70v-70h84v70h36V170h92v130h30v-96h70v96h34V214l58-44 58 44v86h68v120H0z" fill="#2b2723"/><path d="M0 352h48v-58h96v58h44v-96h74v96h40v-46h92v46h28v-84h86v84h92v68H0z" fill="#46403a"/><g fill="#f3c9a5"><path d="M208 278h14v16h-14zM232 278h14v16h-14zM208 304h14v16h-14zM446 292h14v16h-14zM470 292h14v16h-14zM470 318h14v16h-14zM66 312h14v16H66zM96 312h14v16H96zM322 324h14v14h-14z"/></g></svg></div>
   <form id="login" novalidate>
-    <div><h1>내 프로그램</h1><p class="mute">본인만 들어올 수 있습니다.</p></div>
+    <div><h1>빅터박의 작업실</h1><p class="mute">본인만 들어올 수 있습니다.</p></div>
     <label>이메일<input id="email" type="email" autocomplete="username" inputmode="email" required></label>
     <label>비밀번호<input id="pw" type="password" autocomplete="current-password" required></label>
     <button class="main" id="go">들어가기</button>
@@ -60,7 +60,7 @@ dialog form{display:grid;gap:14px}dialog h2{font-size:20px}.b{display:flex;gap:8
   </form>
 </main>
 <main id="home" hidden>
-  <header><h1>내 프로그램</h1><span class="mute" id="day"></span></header>
+  <header><h1>빅터박의 작업실</h1><span class="mute" id="day"></span></header>
   <div class="one"><a class="row first" href="property/"><span><b>빅터박의 낙찰장부</b><span class="mute small" id="netsub">자료를 불러오는 중입니다.</span></span><span id="net"></span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a><button class="link small gap" disabled aria-hidden="true" tabindex="-1">수정</button></div>
   <div id="apps"></div>
   <footer><button class="link" data-a="add">프로그램 추가</button><button class="link" data-a="backup">전체 백업</button><button class="link" data-a="restore">자료 가져오기</button><button class="link" data-a="out">로그아웃</button></footer>
@@ -102,7 +102,7 @@ const A={
  add(){A.edit({dataset:{}})},
  edit(b){const a=apps.find(x=>x.id===b.dataset.id),v=a||{};form(a?'프로그램 수정':'프로그램 추가',`<label>이름<input id="a-name" value="${esc(v.name)}"></label><label>주소<input id="a-url" inputmode="url" placeholder="https://" value="${esc(v.url)}"></label><label>설명<input id="a-memo" value="${esc(v.memo)}"></label>`,async()=>{const o={name:$('#a-name').value.trim(),url:$('#a-url').value.trim(),memo:$('#a-memo').value.trim(),order:v.order??apps.length+1};if(!o.name||!safe(o.url)||!o.url){toast('이름과 주소를 확인해 주세요.');return false}await mydb.doc('apps/'+(v.id||Date.now().toString(36))).set(o)},a&&(async()=>{try{await mydb.doc('apps/'+a.id).delete();toast('목록에서 지웠습니다.')}catch{toast('지우지 못했습니다.')}}))},
  async backup(){try{const all=[];for(let f=0;;f+=1000){const {data,error}=await sb.from(ALL).select('col,id,data').order('col').order('id').range(f,f+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
-   const d=new Date();await Cloud.downloads.save({filename:'내 프로그램 백업 '+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json',data:JSON.stringify({kind:'my-home-backup',docs:all},null,1)});toast(all.length+'건을 백업했습니다.')}catch(e){console.error(e);toast('백업하지 못했습니다.')}},
+   const d=new Date();await Cloud.downloads.save({filename:'빅터박의 작업실 백업 '+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json',data:JSON.stringify({kind:'my-home-backup',docs:all},null,1)});toast(all.length+'건을 백업했습니다.')}catch(e){console.error(e);toast('백업하지 못했습니다.')}},
  restore(){$('#file').click()},
  async out(){await sb.auth.signOut({scope:'local'})}
 };

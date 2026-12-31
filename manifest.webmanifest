@@ -1,6 +1,6 @@
 {
- "name": "내 프로그램",
- "short_name": "내 프로그램",
+ "name": "빅터박의 작업실",
+ "short_name": "빅터박의 작업실",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
