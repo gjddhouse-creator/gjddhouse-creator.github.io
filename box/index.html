@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>빅터박의 작업실</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#141210">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; frame-src 'self'; connect-src https://wpizjxgzwtnvpxrvbzah.supabase.co; base-uri 'none'; form-action 'none'">
+<style>
+html,body{height:100%;margin:0}body{display:flex;flex-direction:column;height:100dvh;background:#141210;color:#f3efe9;font:15px/1.5 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+#bar{flex:none;display:flex;align-items:center;min-height:40px;padding:env(safe-area-inset-top) 14px 0;font-weight:600}#bar a{color:inherit;text-decoration:none;padding:8px 10px 8px 0}
+iframe{flex:1;width:100%;border:0;background:#141210;min-height:0}#msg{margin:auto;padding:24px;text-align:center}[hidden]{display:none!important}
+@media(max-height:480px){#bar{min-height:28px;font-size:13px}#bar a{padding:3px 10px 3px 0}}
+@media print{#bar{display:none}}
+</style>
+</head>
+<body>
+<div id="bar"><a href="../">&larr;&nbsp; 작업실로</a></div>
+<p id="msg" role="status">불러오는 중입니다.</p>
+<script src="../vendor/supabase.js"></script>
+<script src="../cloud.js"></script>
+<script>
+const T=["race", "ratio"],p=new URLSearchParams(location.search).get('p'),$=q=>document.querySelector(q),say=m=>{$('#msg').textContent=m};let KEY=null;
+(async()=>{
+  if(!T.includes(p)){location.replace('../');return}
+  const s=await Cloud.guard('../');
+  if(!('serviceWorker' in navigator)||!window.DecompressionStream){say('이 브라우저에서는 열 수 없습니다. 크롬이나 사파리 최신 버전으로 열어 주세요.');return}
+  const r=await Cloud.makeDb('home',s.user.id).doc('key/box').get();if(!r.exists)throw new Error('no key');KEY=r.data().k;
+  let db;window.boxClaude={use:async n=>n==='db'?(db??=Cloud.makeDb(p,s.user.id)):null};
+  navigator.serviceWorker.onmessage=e=>{if(e.data?.ask)e.ports[0].postMessage(KEY)};
+  const g=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await g.update().catch(()=>{});
+  const w=g.installing||g.waiting||g.active;if(w.state!=='activated')await new Promise((ok,no)=>{w.addEventListener('statechange',()=>{if(w.state==='activated')ok();if(w.state==='redundant')no(new Error('sw'))})});
+  if(!navigator.serviceWorker.controller)await new Promise(ok=>{navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true});setTimeout(ok,3000)});
+  const ok=await new Promise(f=>{const m=new MessageChannel();m.port1.onmessage=e=>f(e.data);g.active.postMessage({key:KEY},[m.port2]);setTimeout(()=>f(0),5000)});if(!ok)throw new Error('key');
+  const f=document.createElement('iframe');f.title='프로그램';f.allow='fullscreen; autoplay; clipboard-write; clipboard-read; gyroscope; accelerometer; screen-wake-lock';f.src=p+'/index.html';f.onload=()=>{document.title=f.title=f.contentDocument.title||document.title;f.contentWindow.focus()};
+  $('#msg').hidden=true;document.body.append(f);
+})().catch(e=>{console.error(e);say('열지 못했습니다. 새로고침해 주세요.')});
+addEventListener('pagehide',()=>navigator.serviceWorker?.controller?.postMessage({forget:1}));
+</script>
+</body>
+</html>
