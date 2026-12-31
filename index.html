@@ -25,7 +25,7 @@ button{cursor:pointer;min-height:44px;padding:0 16px;border:1px solid var(--ink)
 button.main{background:var(--ink);color:var(--bg)}button.red{color:var(--red);border-color:var(--red)}
 button.link{border:0;padding:0;font-weight:550;color:var(--mute)}button.link:hover{color:var(--ink)}
 input{width:100%;min-height:50px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--panel);font-size:16px}
-label{display:block;font-size:14px;font-weight:600}label input{margin-top:4px;font-weight:450}
+select{width:100%;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit;font:inherit;font-weight:450;margin-top:4px}label{display:block;font-size:14px;font-weight:600}label input{margin-top:4px;font-weight:450}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .mute{color:var(--mute)}.small{font-size:14px}.redt{color:var(--red)}
 #gate{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--bg)}
@@ -65,7 +65,7 @@ dialog form{display:grid;gap:14px}dialog h2{font-size:20px}.b{display:flex;gap:8
 <main id="home" hidden>
   <header><h1>내 프로그램</h1><span class="mute" id="day"></span></header>
   <a class="first" href="property/"><b>빅터박의 자산관리</b><strong id="net"></strong><span id="netsub">자료를 불러오는 중입니다.</span></a>
-  <section id="top" hidden><h2>먼저 살펴볼 지방 아파트 <span id="tn"></span></h2><p class="mute small" id="tsub"></p><ol id="tl"></ol><button id="tm" hidden></button></section>
+  <section id="top" hidden><h2>지방 아파트 <span id="tn"></span></h2><p class="mute small" id="tsub"></p><label style="max-width:260px;margin-top:12px">지역<select id="treg"></select></label><ol id="tl"></ol><button id="tm" hidden></button></section>
   <div id="apps"></div>
   <footer><button class="link" data-a="add">프로그램 추가</button><button class="link" data-a="backup">전체 백업</button><button class="link" data-a="restore">자료 가져오기</button><button class="link" data-a="out">로그아웃</button></footer>
   <input type="file" id="file" accept=".json,application/json" hidden>
@@ -97,8 +97,9 @@ function start(){
   pdb.collection('meta').onSnapshot(q=>{hide=!!q.docs.find(x=>x.id==='view')?.data().hide;net()},fail);
   pdb.collection('snaps').onSnapshot(q=>{const l=q.docs.at(-1);last=l?l.data().net:null;net();$('#netsub').textContent=l?'세전 순자산, '+l.id.replace('-','년 ')+'월 기준':'열어서 첫 물건을 등록하세요.'},fail);
   /* 매일 계산해 둔 상위 물건 */
-  let all=false,T=null;const draw=()=>{if(!T?.list.length)return;const L=T.list;$('#top').hidden=false;$('#tn').textContent=L.length;$('#tsub').textContent=T.day+' 자료. 임차인 확인 전 예상 금액(세후)입니다. 비수도권에서 공시가격이 2억 이하로 추정되는 아파트만 나옵니다. 대항력·지분·유치권 문구가 있거나 지난 회차에 이유 없이 너무 쌌던 물건은 뺐습니다. 입찰 전에 매각물건명세서를 꼭 보세요.';
-    $('#tl').innerHTML=(all?L:L.slice(0,10)).map((o,i)=>{const t=Top.line(o);return `<li><a href="property/?top=${encodeURIComponent(t.key)}#auc"><span class="n">${i+1}</span><span><b>${esc(t.name)}${t.nw?' <span class="small redt">새로 들어옴</span>':''}</b><span class="mute small">${esc(t.sub)}</span></span><span class="r"><b>${t.net}</b><span class="mute small">${t.roi}</span></span></a></li>`}).join('');const m=$('#tm');m.hidden=all||L.length<=10;m.textContent='나머지 '+(L.length-10)+'개 더 보기';m.onclick=()=>{all=true;draw()}};
+  let T=null,n=10,reg='';const draw=()=>{const A=T?.list||[];if(!A.length)return;const L=reg?A.filter(o=>o.reg===reg):A,C={};A.forEach(o=>C[o.reg]=(C[o.reg]||0)+1);$('#top').hidden=false;$('#tn').textContent=A.length+'건';$('#tsub').textContent=T.day+' 자료, 권리 문제 표기가 없는 물건입니다. 금액은 임차인 확인 전 예상(세후)입니다. 실거래 3건 이상인 물건이 먼저이고, 그 안에서 수익이 큰 순서입니다. 입찰 전에 매각물건명세서를 꼭 보세요.';
+    const s=$('#treg');s.innerHTML='<option value="">전체 '+A.length+'건</option>'+Object.keys(C).sort().map(k=>`<option value="${esc(k)}" ${k===reg?'selected':''}>${esc(k)} ${C[k]}건</option>`).join('');s.onchange=()=>{reg=s.value;n=10;draw()};
+    $('#tl').innerHTML=L.slice(0,n).map((o,i)=>{const t=Top.line(o);return `<li><a href="property/?top=${encodeURIComponent(t.key)}#auc"><span class="n">${i+1}</span><span><b>${esc(t.name)}${t.nw?' <span class="small redt">새로 들어옴</span>':''}</b><span class="mute small">${esc(t.sub)}</span></span><span class="r"><b class="${t.bad?'redt':''}">${t.net}</b><span class="mute small">${t.roi}</span></span></a></li>`}).join('');const m=$('#tm');m.hidden=L.length<=n;m.textContent=(L.length-n)+'건 남음, 50건 더 보기';m.onclick=()=>{n+=50;draw()}};
   (async()=>{try{const [R,cat]=await Promise.all([Cloud.makeCourt(uid).top(),pdb.doc('cat/list').get()]);T=await Top.rank(R,cat.exists?cat.data():null);draw()}catch(e){if(!e.need)console.error(e)}})();
   mydb=Cloud.makeDb('home',uid);
   mydb.collection('apps').onSnapshot(q=>{apps=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(a.order||0)-(b.order||0));
