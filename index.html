@@ -38,10 +38,8 @@ select{width:100%;min-height:46px;padding:8px 10px;border:1px solid var(--line);
 #home{max-width:880px;margin:auto;padding:clamp(28px,6vh,64px) 20px 64px}
 #home header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:28px}
 #home h1{font-size:clamp(30px,5vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
-.first{display:block;background:var(--top);color:#f3efe9;padding:26px 26px 28px;border-radius:6px;text-decoration:none}
-.first:hover{background:var(--red);color:#fff}
-.first b{display:block;font-size:19px;font-weight:700}.first strong{display:block;font-size:clamp(36px,8vw,58px);line-height:1.1;letter-spacing:-.03em;font-weight:800;margin-top:26px}
-.first span{opacity:.8;font-size:15px}
+.first #net{font-size:19px;font-weight:700;margin-left:auto;white-space:nowrap}
+.one{display:flex;align-items:center;gap:14px}.one .gap{visibility:hidden}
 .row{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:76px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;padding:12px 2px;width:100%;text-align:left}
 a.row:hover b{color:var(--red)}.row b{display:block;font-size:19px;font-weight:700}.row svg{flex:none}
 #home footer{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:30px}
@@ -63,7 +61,7 @@ dialog form{display:grid;gap:14px}dialog h2{font-size:20px}.b{display:flex;gap:8
 </main>
 <main id="home" hidden>
   <header><h1>내 프로그램</h1><span class="mute" id="day"></span></header>
-  <a class="first" href="property/"><b>빅터박의 낙찰장부</b><strong id="net"></strong><span id="netsub">자료를 불러오는 중입니다.</span></a>
+  <div class="one"><a class="row first" href="property/"><span><b>빅터박의 낙찰장부</b><span class="mute small" id="netsub">자료를 불러오는 중입니다.</span></span><span id="net"></span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a><button class="link small gap" disabled aria-hidden="true" tabindex="-1">수정</button></div>
   <div id="apps"></div>
   <footer><button class="link" data-a="add">프로그램 추가</button><button class="link" data-a="backup">전체 백업</button><button class="link" data-a="restore">자료 가져오기</button><button class="link" data-a="out">로그아웃</button></footer>
   <input type="file" id="file" accept=".json,application/json" hidden>
@@ -90,12 +88,12 @@ sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>show(s)));
 function start(){
   const d=new Date();$('#day').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+'일월화수목금토'[d.getDay()]+'요일';
   const fail=e=>{console.error(e);$('#netsub').textContent='자료 보관함이 아직 준비되지 않았거나 연결이 끊겼습니다.'};
-  const pdb=Cloud.makeDb('property',uid);let last=null,hide=null;const net=()=>$('#net').textContent=last==null||hide==null?'':hide?'●●●':won(last); // 금액 숨기기를 켜 두면 첫 화면에서도 가림
+  const pdb=Cloud.makeDb('property',uid);let last=null,hide=null;const net=()=>{$('#net').style.fontSize=hide?'11px':'';$('#net').textContent=last==null||hide==null?'':hide?'●●●':won(last)}; // 금액 숨기기를 켜 두면 첫 화면에서도 가림
   pdb.collection('meta').onSnapshot(q=>{hide=!!q.docs.find(x=>x.id==='view')?.data().hide;net()},fail);
   pdb.collection('snaps').onSnapshot(q=>{const l=q.docs.at(-1);last=l?l.data().net:null;net();$('#netsub').textContent=l?'세전 순자산, '+l.id.replace('-','년 ')+'월 기준':'열어서 첫 물건을 등록하세요.'},fail);
   mydb=Cloud.makeDb('home',uid);
   mydb.collection('apps').onSnapshot(q=>{apps=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(a.order||0)-(b.order||0));
-    $('#apps').innerHTML=apps.map(a=>`<div style="display:flex;align-items:center;gap:14px"><a class="row" href="${esc(safe(a.url)||'#')}" ${safe(a.url)?.startsWith(location.origin)?'':'target="_blank" rel="noopener noreferrer"'}><span><b>${esc(a.name)}</b><span class="mute small">${esc(a.memo)}</span></span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a><button class="link small" data-a="edit" data-id="${esc(a.id)}" aria-label="${esc(a.name)} 수정">수정</button></div>`).join('')},()=>{})}
+    $('#apps').innerHTML=apps.map(a=>`<div class="one"><a class="row" href="${esc(safe(a.url)||'#')}" ${safe(a.url)?.startsWith(location.origin)?'':'target="_blank" rel="noopener noreferrer"'}><span><b>${esc(a.name)}</b><span class="mute small">${esc(a.memo)}</span></span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a><button class="link small" data-a="edit" data-id="${esc(a.id)}" aria-label="${esc(a.name)} 수정">수정</button></div>`).join('')},()=>{})}
 
 function form(title,html,on,del){const d=$('#dlg');d.innerHTML=`<form method="dialog" novalidate><h2>${esc(title)}</h2>${html}<div class="b">${del?'<button type="button" class="red" id="d-del">삭제</button>':''}<button type="button" id="d-x">닫기</button><button class="main">저장</button></div></form>`;
   $('#d-x').onclick=()=>d.close();if(del)$('#d-del').onclick=()=>{d.close();del()};d.querySelector('form').onsubmit=async e=>{e.preventDefault();try{if(await on()!==false)d.close()}catch(x){console.error(x);toast('저장하지 못했습니다. 다시 눌러 주세요.')}};d.showModal()}
