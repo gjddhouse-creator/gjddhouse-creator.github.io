@@ -65,7 +65,7 @@ dialog form{display:grid;gap:14px}dialog h2{font-size:20px}.b{display:flex;gap:8
 <main id="home" hidden>
   <header><h1>내 프로그램</h1><span class="mute" id="day"></span></header>
   <a class="first" href="property/"><b>빅터박의 자산관리</b><strong id="net"></strong><span id="netsub">자료를 불러오는 중입니다.</span></a>
-  <section id="top" hidden><h2>오늘의 아파트 순수익 상위 <span id="tn"></span></h2><p class="mute small" id="tsub"></p><ol id="tl"></ol><button id="tm" hidden></button></section>
+  <section id="top" hidden><h2>먼저 살펴볼 아파트 <span id="tn"></span></h2><p class="mute small" id="tsub"></p><ol id="tl"></ol><button id="tm" hidden></button></section>
   <div id="apps"></div>
   <footer><button class="link" data-a="add">프로그램 추가</button><button class="link" data-a="backup">전체 백업</button><button class="link" data-a="restore">자료 가져오기</button><button class="link" data-a="out">로그아웃</button></footer>
   <input type="file" id="file" accept=".json,application/json" hidden>
@@ -97,7 +97,7 @@ function start(){
   pdb.collection('meta').onSnapshot(q=>{hide=!!q.docs.find(x=>x.id==='view')?.data().hide;net()},fail);
   pdb.collection('snaps').onSnapshot(q=>{const l=q.docs.at(-1);last=l?l.data().net:null;net();$('#netsub').textContent=l?'세전 순자산, '+l.id.replace('-','년 ')+'월 기준':'열어서 첫 물건을 등록하세요.'},fail);
   /* 매일 계산해 둔 상위 물건 */
-  let all=false,T=null;const draw=()=>{if(!T?.list.length)return;const L=T.list;$('#top').hidden=false;$('#tn').textContent=L.length;$('#tsub').textContent=T.day+' 자료. 세후 예상액이고, 최저가 3억 이하이면서 최근 실거래가 3건 이상인 아파트만 나옵니다. 임차인은 매각물건명세서에서 확인하세요.';
+  let all=false,T=null;const draw=()=>{if(!T?.list.length)return;const L=T.list;$('#top').hidden=false;$('#tn').textContent=L.length;$('#tsub').textContent=T.day+' 자료. 임차인 확인 전 예상 금액(세후)입니다. 대항력·지분·유치권 문구가 있거나 지난 회차에 이유 없이 너무 쌌던 물건은 뺐습니다. 입찰 전에 매각물건명세서를 꼭 보세요.';
     $('#tl').innerHTML=(all?L:L.slice(0,10)).map((o,i)=>{const t=Top.line(o);return `<li><a href="property/?top=${encodeURIComponent(t.key)}#auc"><span class="n">${i+1}</span><span><b>${esc(t.name)}${t.nw?' <span class="small redt">새로 들어옴</span>':''}</b><span class="mute small">${esc(t.sub)}</span></span><span class="r"><b>${t.net}</b><span class="mute small">${t.roi}</span></span></a></li>`}).join('');const m=$('#tm');m.hidden=all||L.length<=10;m.textContent='나머지 '+(L.length-10)+'개 더 보기';m.onclick=()=>{all=true;draw()}};
   (async()=>{try{const [R,cat]=await Promise.all([Cloud.makeCourt(uid).top(),pdb.doc('cat/list').get()]);T=await Top.rank(R,cat.exists?cat.data():null);draw()}catch(e){if(!e.need)console.error(e)}})();
   mydb=Cloud.makeDb('home',uid);
