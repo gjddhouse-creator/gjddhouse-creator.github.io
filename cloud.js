@@ -83,7 +83,7 @@
         c = t;
       },
       top: async () => must(await (await get()).from("daily_top").select("day,at,n,rows").order("day", { ascending: false }).limit(1))[0] || null,
-      items: async no => must(await (await get()).from("court_items").select("case_no,maemul_ser,court_name,usage_nm,sido,sigu,dong,ri,lotno,ld_code,buld_nm,buld_list,print_st,area_text,area_sqm,appraisal_price,min_bid_price,fail_count,bid_date,remarks").eq("case_no", no).order("court_name").order("maemul_ser").limit(100)),
+      items: async no => must(await (await get()).from("court_items").select("case_no,maemul_ser,court_name,usage_nm,sido,sigu,dong,ri,lotno,ld_code,buld_nm,buld_list,print_st,area_text,area_sqm,appraisal_price,min_bid_price,prev_min_price,fail_count,bid_date,remarks").eq("case_no", no).order("court_name").order("maemul_ser").limit(100)),
       trades: async q => must(await (await get()).from("rtms_transactions").select("jibun,building_name,exclusive_area_sqm,floor,deal_date,deal_amount_manwon,build_year,cancel_date").eq("kind", q.kind).in("sido_gu", guOf(q.x)).eq("dong_legal", q.dong).gte("deal_date", q.since).gte("exclusive_area_sqm", q.area * .97 - 1).lte("exclusive_area_sqm", q.area * 1.03 + 1).order("deal_date", { ascending: false }).limit(1000))
     };
   }
