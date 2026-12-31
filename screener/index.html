@@ -71,17 +71,22 @@ function show(d){cur=d;$('#none').hidden=!!d;$('#has').hidden=!d;
 function read(html){const x=new DOMParser().parseFromString(html,'text/html'),bm=(x.querySelector('#bm')?.value||x.querySelector('#bm')?.textContent||'').trim(),us=(x.querySelector('#us')?.textContent||'').trim();
   if(!bm.startsWith('javascript:')||bm.length<1000)return null;
   return {v:((x.querySelector('h2')?.textContent||'').match(/v\d+(\.\d+)*/)||[''])[0],bm,us,at:new Date(Date.now()+324e5).toISOString()}}
+/* 보관함 한 칸이 256KB까지라 코드를 나눠 저장. 조각을 다 넣은 뒤 목록(main)을 바꾸므로 중간에 끊겨도 예전 것이 남음 */
+const CUT=150000;
+async function load(){const d=await db,m=await d.doc('file/main').get();if(!m.exists)return null;const x=m.data(),p=[];for(const id of x.parts){const r=await d.doc('file/'+id).get();if(!r.exists)throw new Error('part');p.push(r.data().t)}return {...x,bm:p.join('')}}
+async function save({bm,...x}){const d=await db,old=await d.doc('file/main').get(),k=Date.now().toString(36),parts=[];for(let i=0;i*CUT<bm.length;i++){const id='p-'+k+'-'+i;await d.doc('file/'+id).set({t:bm.slice(i*CUT,(i+1)*CUT)});parts.push(id)}
+  await d.doc('file/main').set({...x,parts});if(old.exists)for(const id of old.data().parts||[])await d.doc('file/'+id).delete().catch(()=>{})}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('복사했습니다.')}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();toast(ok?'복사했습니다.':'복사하지 못했습니다. 다시 눌러 주세요.')}}
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>5e6){toast('파일이 너무 큽니다. 설치 파일이 맞는지 확인해 주세요.');return}
   const d=read(await f.text());if(!d){toast('탱크 스크리너 설치 파일이 아닙니다.');return}
   $('#st').textContent='저장하는 중입니다.';
-  try{await (await db).doc('file/main').set(d);show(d);toast('저장했습니다.')}catch(x){console.error(x);show(cur);toast('저장하지 못했습니다. 다시 해 주세요.')}};
+  try{await save(d);show(d);toast('저장했습니다.')}catch(x){console.error(x);show(cur);toast('저장하지 못했습니다. 다시 해 주세요.')}};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='pick')$('#file').click();if(a==='cbm')copy(cur.bm);if(a==='cus')copy(cur.us);
   if(e.target.closest('#bm')){e.preventDefault();toast('누르지 말고, 마우스로 잡아 북마크바에 끌어다 놓으세요.')}});
 if(!matchMedia('(pointer:fine)').matches)$('#pc').before($('#ph'));
 db=Cloud.guard('../').then(s=>Cloud.makeDb('screener',s.user.id));
-db.then(d=>d.doc('file/main').get()).then(r=>show(r.exists?r.data():null)).catch(e=>{console.error(e);$('#st').textContent='불러오지 못했습니다. 새로고침해 주세요.'});
+load().then(show).catch(e=>{console.error(e);$('#st').textContent='불러오지 못했습니다. 새로고침해 주세요.'});
 </script>
 </body>
 </html>
