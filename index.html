@@ -97,7 +97,7 @@ function start(){
   pdb.collection('meta').onSnapshot(q=>{hide=!!q.docs.find(x=>x.id==='view')?.data().hide;net()},fail);
   pdb.collection('snaps').onSnapshot(q=>{const l=q.docs.at(-1);last=l?l.data().net:null;net();$('#netsub').textContent=l?'세전 순자산, '+l.id.replace('-','년 ')+'월 기준':'열어서 첫 물건을 등록하세요.'},fail);
   /* 매일 계산해 둔 상위 물건 */
-  let all=false,T=null;const draw=()=>{if(!T?.list.length)return;const L=T.list;$('#top').hidden=false;$('#tn').textContent=L.length;$('#tsub').textContent=T.day+' 자료. 임차인 확인 전 예상 금액(세후)입니다. 대항력·지분·유치권 문구가 있거나 지난 회차에 이유 없이 너무 쌌던 물건은 뺐습니다. 입찰 전에 매각물건명세서를 꼭 보세요.';
+  let all=false,T=null;const draw=()=>{if(!T?.list.length)return;const L=T.list;$('#top').hidden=false;$('#tn').textContent=L.length;$('#tsub').textContent=T.day+' 자료. 임차인 확인 전 예상 금액(세후)이고, 가격 제한은 없습니다. 대항력·지분·유치권 문구가 있거나 지난 회차에 이유 없이 너무 쌌던 물건은 뺐습니다. 입찰 전에 매각물건명세서를 꼭 보세요.';
     $('#tl').innerHTML=(all?L:L.slice(0,10)).map((o,i)=>{const t=Top.line(o);return `<li><a href="property/?top=${encodeURIComponent(t.key)}#auc"><span class="n">${i+1}</span><span><b>${esc(t.name)}${t.nw?' <span class="small redt">새로 들어옴</span>':''}</b><span class="mute small">${esc(t.sub)}</span></span><span class="r"><b>${t.net}</b><span class="mute small">${t.roi}</span></span></a></li>`}).join('');const m=$('#tm');m.hidden=all||L.length<=10;m.textContent='나머지 '+(L.length-10)+'개 더 보기';m.onclick=()=>{all=true;draw()}};
   (async()=>{try{const [R,cat]=await Promise.all([Cloud.makeCourt(uid).top(),pdb.doc('cat/list').get()]);T=await Top.rank(R,cat.exists?cat.data():null);draw()}catch(e){if(!e.need)console.error(e)}})();
   mydb=Cloud.makeDb('home',uid);
