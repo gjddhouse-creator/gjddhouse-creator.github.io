@@ -90,7 +90,9 @@ sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>show(s)));
 function start(){
   const d=new Date();$('#day').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+'일월화수목금토'[d.getDay()]+'요일';
   const fail=e=>{console.error(e);$('#netsub').textContent='자료 보관함이 아직 준비되지 않았거나 연결이 끊겼습니다.'};
-  Cloud.makeDb('property',uid).collection('snaps').onSnapshot(q=>{const l=q.docs.at(-1);$('#net').textContent=l?won(l.data().net):'';$('#netsub').textContent=l?'세전 순자산, '+l.id.replace('-','년 ')+'월 기준':'열어서 첫 물건을 등록하세요.'},fail);
+  const pdb=Cloud.makeDb('property',uid);let last=null,hide=null;const net=()=>$('#net').textContent=last==null||hide==null?'':hide?'●●●':won(last); // 금액 숨기기를 켜 두면 첫 화면에서도 가림
+  pdb.collection('meta').onSnapshot(q=>{hide=!!q.docs.find(x=>x.id==='view')?.data().hide;net()},fail);
+  pdb.collection('snaps').onSnapshot(q=>{const l=q.docs.at(-1);last=l?l.data().net:null;net();$('#netsub').textContent=l?'세전 순자산, '+l.id.replace('-','년 ')+'월 기준':'열어서 첫 물건을 등록하세요.'},fail);
   mydb=Cloud.makeDb('home',uid);
   mydb.collection('apps').onSnapshot(q=>{apps=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(a.order||0)-(b.order||0));
     $('#apps').innerHTML=apps.map(a=>`<div style="display:flex;align-items:center;gap:14px"><a class="row" href="${esc(safe(a.url)||'#')}" ${safe(a.url)?.startsWith(location.origin)?'':'target="_blank" rel="noopener noreferrer"'}><span><b>${esc(a.name)}</b><span class="mute small">${esc(a.memo)}</span></span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a><button class="link small" data-a="edit" data-id="${esc(a.id)}" aria-label="${esc(a.name)} 수정">수정</button></div>`).join('')},()=>{})}

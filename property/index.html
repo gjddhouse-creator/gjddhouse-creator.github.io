@@ -38,16 +38,16 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--r
 <style>
 header{background:var(--top);color:#f3efe9}
 header .wrap{display:flex;align-items:center;gap:20px;min-height:60px}
-header h1{font-size:18px;font-weight:750;flex:none}
+header h1{font-size:18px;font-weight:750;flex:none}#hide{border-color:#8d857a;min-height:36px;padding:0 12px;font-size:14px;color:#f3efe9;flex:none}#hide[aria-pressed=true]{background:#f3efe9;color:#141210}
 nav{display:flex;gap:2px;margin-left:auto}
 nav button{border:0;color:#c9c2b8;border-radius:0;padding:0 14px;min-height:60px;border-bottom:4px solid transparent}
 nav button[aria-current=page]{color:#fff;border-bottom-color:#f4745a}
 main{padding-block:24px 72px}
 .head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
-@media(max-width:760px){header .wrap{min-height:52px}nav{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--top);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{padding:0;min-height:58px;font-size:15px;border-bottom:0;border-top:4px solid transparent}nav button[aria-current=page]{border-top-color:#f4745a}main{padding-bottom:110px}}
+@media(max-width:760px){header .wrap{min-height:52px;justify-content:space-between;gap:10px}#hide{min-height:40px}nav{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--top);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{padding:0;min-height:58px;font-size:15px;border-bottom:0;border-top:4px solid transparent}nav button[aria-current=page]{border-top-color:#f4745a}main{padding-bottom:110px}}
 </style>
-<header><div class="wrap"><h1><a href="../" style="color:inherit;text-decoration:none" aria-label="첫 화면으로">&larr;&nbsp; 부동산 통합관리</a></h1>
+<header><div class="wrap"><h1><a href="../" style="color:inherit;text-decoration:none" aria-label="첫 화면으로">&larr;&nbsp; 부동산 통합관리</a></h1><button id="hide" data-act="hide" hidden>금액 숨기기</button>
 <nav aria-label="메뉴"><button data-tab="home">홈</button><button data-tab="props">물건</button><button data-tab="rent">월세·장부</button><button data-tab="plan">일정</button><button data-tab="calc">매도계산</button></nav></div></header>
 <main class="wrap"><div id="note" role="status" class="mute" style="padding:48px 0">자료를 불러오는 중입니다.</div><div id="view" hidden></div></main>
 <style>
@@ -126,8 +126,9 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
 
 /* 금액: 모든 값은 만원 단위 */
+let veil=false; // 금액 숨기기: 화면을 그리는 동안만 참
 function won(n,unit='원'){
-  if(n==null||isNaN(n))return '미입력';
+  if(n==null||isNaN(n))return '미입력';if(veil)return '●●●';
   const s=n<0?'-':'';n=Math.abs(n);n=n<1000?Math.round(n*10)/10:Math.round(n); // 1,000만 미만은 5천원까지 표시
   const e=Math.floor(n/10000),m=n%10000;
   if(!n)return '0원';
@@ -163,7 +164,7 @@ const USES=['전세','월세','실거주','공실','기타'];
 const USTATE=['임대중','공실','매도중','계약됨','매도완료'];
 const CATS=['대출이자','관리비','세금','수리·인테리어','중개·법무비','공투 정산','월세 외 수입','기타'];
 
-const S={props:[],todos:[],ledger:[],rents:{},goals:{},snaps:{},cash:null,own:[]};
+const S={props:[],todos:[],ledger:[],rents:{},goals:{},snaps:{},cash:null,own:[],hide:false};
 const V={tab:'home',filter:'전체',sort:'price',month:today().slice(0,7),year:today().slice(0,4),done:false,calc:null};
 let db=null,ready=false;
 
@@ -235,7 +236,7 @@ function urgent(){const o=[];
   return o.sort((a,b)=>(b.hot?1:0)-(a.hot?1:0)||a.n-b.n)}
 
 /* 개인 목표: 목표 숫자가 있으면 진행률, 없으면 끝냄 표시. 12월에는 다음 해를 보여 줌 */
-const nf=n=>(+n||0).toLocaleString('ko-KR',{maximumFractionDigits:2}),num=t=>{const n=parseFloat(String(t??'').replace(/[,\s]/g,''));return isNaN(n)?null:n};
+const nf=(n,u)=>veil&&/원$/.test(u||'')?'●●●':(+n||0).toLocaleString('ko-KR',{maximumFractionDigits:2}),num=t=>{const n=parseFloat(String(t??'').replace(/[,\s]/g,''));return isNaN(n)?null:n};
 const ogYear=()=>String(+today().slice(0,4)+(today().slice(5,7)==='12'?1:0));
 const ogPct=o=>{const a=o.start||0,n=o.now??a;return o.target===a?(n===a?100:0):Math.max(0,Math.min(100,(n-a)/(o.target-a)*100))};
 /* 반복 목표: per는 일주일에 몇 번(7이면 매일), days는 한 날짜 */
@@ -253,7 +254,7 @@ const ogDone=o=>o.per?ogCnt(o)>=ogYT(o):o.target!=null?ogPct(o)>=100:!!o.done;
 function ownHTML(){const cur=ogYear(),y=V.oy||cur,ys=[...new Set([cur,...S.own.map(o=>o.year)])].sort(),a=S.own.filter(o=>o.year===y).sort((p,q)=>ogDone(p)-ogDone(q)||(p.at||0)-(q.at||0)),n=a.filter(ogDone).length;
   return `<section class="sec" id="own"><div class="head"><h2>${esc(y)}년 개인 목표${a.length?` <span class="mute" style="font-weight:550;font-size:16px">${a.length}개 중 ${n}개 달성</span>`:''}</h2><button data-act="og">목표 추가</button></div>
   ${ys.length>1?`<div class="chips">${ys.map(k=>`<button data-act="ogy" data-v="${esc(k)}" aria-pressed="${k===y}">${esc(k)}년</button>`).join('')}</div>`:''}
-  ${a.length?a.map(o=>{if(o.per)return ogRow(o);const d=ogDone(o),N=o.target!=null,p=N?ogPct(o):0,left=isDate(o.date)&&!d?days(o.date):null;return `<div class="own"><button class="todo" data-act="og" data-id="${esc(o.id)}"><b>${esc(o.title)}</b><span class="small mute">${[N?`지금 ${nf(o.now??o.start)}${esc(o.unit)} / 목표 ${nf(o.target)}${esc(o.unit)}`:'',isDate(o.date)?kd(o.date)+'까지'+(left!=null&&left<=60?`, <span class="${left<=30?'redt':''}">${dd(left)}</span>`:''):'',esc(o.memo)].filter(Boolean).join(' · ')||'눌러서 고치기'}</span></button>${N?`<span class="track" role="img" aria-label="${Math.floor(p)}% 진행"><i style="width:${p}%"></i></span><b class="r">${d?'달성':Math.floor(p)+'%'}</b><button data-act="ogn" data-id="${esc(o.id)}">기록</button>`:`<b class="r">${d?'달성':''}</b><button data-act="ogt" data-id="${esc(o.id)}">${d?'되돌리기':'끝냄'}</button>`}</div>`}).join(''):'<p class="mute">아직 적은 목표가 없습니다. 매일 하는 목표는 하루 한 번 눌러 표시하고, 숫자로 세는 목표는 진행률이 막대로 나오고, 숫자가 없는 목표는 끝냈는지만 표시합니다.</p>'}</section>`}
+  ${a.length?a.map(o=>{if(o.per)return ogRow(o);const d=ogDone(o),N=o.target!=null,p=N?ogPct(o):0,left=isDate(o.date)&&!d?days(o.date):null;return `<div class="own"><button class="todo" data-act="og" data-id="${esc(o.id)}"><b>${esc(o.title)}</b><span class="small mute">${[N?`지금 ${nf(o.now??o.start,o.unit)}${esc(o.unit)} / 목표 ${nf(o.target,o.unit)}${esc(o.unit)}`:'',isDate(o.date)?kd(o.date)+'까지'+(left!=null&&left<=60?`, <span class="${left<=30?'redt':''}">${dd(left)}</span>`:''):'',esc(o.memo)].filter(Boolean).join(' · ')||'눌러서 고치기'}</span></button>${N?`<span class="track" role="img" aria-label="${Math.floor(p)}% 진행"><i style="width:${p}%"></i></span><b class="r">${d?'달성':Math.floor(p)+'%'}</b><button data-act="ogn" data-id="${esc(o.id)}">기록</button>`:`<b class="r">${d?'달성':''}</b><button data-act="ogt" data-id="${esc(o.id)}">${d?'되돌리기':'끝냄'}</button>`}</div>`}).join(''):'<p class="mute">아직 적은 목표가 없습니다. 매일 하는 목표는 하루 한 번 눌러 표시하고, 숫자로 세는 목표는 진행률이 막대로 나오고, 숫자가 없는 목표는 끝냈는지만 표시합니다.</p>'}</section>`}
 
 const REP=['반복 없음',...[7,6,5,4,3,2,1].map(perT)];
 
@@ -331,7 +332,8 @@ function calcOut(){const c=V.calc,p=S.props.find(x=>x.id===c.id),z=k=>c[k]||0,fe
 function render(){if(!ready)return;$('#note').hidden=true;const v=$('#view');v.hidden=false;
   $$('nav button').forEach(b=>b.dataset.tab===V.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   const open=$('details',v)?.open,a=document.activeElement,k=a&&v.contains(a)?(a.id?'#'+a.id:a.dataset.act?`[data-act="${a.dataset.act}"]`+(a.dataset.id?`[data-id="${CSS.escape(a.dataset.id)}"]`:'')+(a.dataset.v?`[data-v="${CSS.escape(a.dataset.v)}"]`:''):''):'';
-  v.innerHTML=T[V.tab]();if(open&&$('details',v))$('details',v).open=true;if(k)$(k,v)?.focus({preventScroll:true})}
+  const hb=$('#hide');hb.hidden=false;hb.textContent=S.hide?'금액 보기':'금액 숨기기';hb.setAttribute('aria-pressed',S.hide);
+  veil=S.hide&&V.tab!=='calc';try{v.innerHTML=T[V.tab]()}finally{veil=false}if(open&&$('details',v))$('details',v).open=true;if(k)$(k,v)?.focus({preventScroll:true})}
 let rq=0;const dirty=()=>{if(V.tab==='calc'&&$('#view').contains(document.activeElement))return;clearTimeout(rq);rq=setTimeout(render,30)};
 function go(t){if(!T[t])t='home';V.tab=t;if(t==='calc')calcSync();render();scrollTo(0,0);if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}
 
@@ -444,6 +446,7 @@ const A={
  tick(b){const t=S.todos.find(x=>x.id===b.dataset.id);if(t)write('todos/'+t.id,{...body(t),done:!t.done}).then(ok=>ok&&toast(t.done?'다시 할 일로 옮겼습니다.':'끝낸 일로 옮겼습니다.'))},
  cash(){ask('현금',`<div class="fg">${inp('m-amt','지금 있는 현금 (만원)','money','','',S.cash?.amt)}${inp('m-memo','메모','text','','예: 12월 통장 기준',S.cash?.memo)}</div>`,async g=>{const o={amt:g('m-amt')||0,memo:g('m-memo'),at:today()};if(!await write('meta/cash',o))return false;S.cash=o;await snap(S.props);toast('현금을 저장했습니다.')})},
  goals(){const y=+today().slice(0,4),ys=[...new Set([...Object.keys(S.goals).filter(k=>+k>=y),...[0,1,2,3,4].map(i=>String(y+i))])].sort();ask('순자산 목표',`<div class="fg">${ys.map(k=>inp('g'+k,k+'년 (만원)','money','','',S.goals[k])).join('')}</div>`,async g=>{const o={...S.goals};for(const k of ys){const v=g('g'+k);if(v==null)delete o[k];else o[k]=v}if(!await write('meta/goals',o))return false;toast('목표를 저장했습니다.')})},
+ hide(){S.hide=!S.hide;render();write('meta/view',{hide:S.hide}).then(ok=>ok&&toast(S.hide?'금액을 숨겼습니다. 다시 열어도 숨긴 채로 나옵니다.':'금액을 보이게 했습니다.'))},
  ogy(b){V.oy=b.dataset.v;render()},
  ogd(b){const o=S.own.find(x=>x.id===b.dataset.id),d=b.dataset.v;if(!o)return;const flip=()=>{const c=S.own.find(x=>x.id===o.id)||o;c.days={...(c.days||{})};if(c.days[d])delete c.days[d];else c.days[d]=1;render();return write('own/'+c.id,body(c))},was=o.days?.[d];
   flip().then(ok=>{if(!ok)return;if(!was)toast(d===today()?'오늘 했다고 표시했습니다.':(+d.slice(5,7))+'월 '+(+d.slice(8))+'일에 했다고 표시했습니다.',flip);else toast('표시를 지웠습니다.',flip)})},
@@ -493,7 +496,7 @@ async function start(h){
   if(!db)return note('저장된 자료를 열 수 없습니다. 첫 화면에서 다시 로그인해 주세요.');
   const tm=setTimeout(()=>note(ready?'연결이 늦어 최신 내용이 아닐 수 있습니다.':'연결이 늦어지고 있습니다. 인터넷 연결을 확인해 주세요. 연결되면 자동으로 나타납니다.'),10000);
   const got=new Set(),cols=['props','todos','ledger','rents','meta','snaps','own'];
-  const put={props:a=>S.props=a,todos:a=>S.todos=a,ledger:a=>S.ledger=a,own:a=>S.own=a,rents:a=>S.rents=Object.fromEntries(a.map(({id,...r})=>[id,r])),meta:a=>{const g=a.find(x=>x.id==='goals');S.goals=g?body(g):{};const c=a.find(x=>x.id==='cash');S.cash=c?body(c):null},snaps:a=>S.snaps=Object.fromEntries(a.map(({id,...r})=>[id,r]))};
+  const put={props:a=>S.props=a,todos:a=>S.todos=a,ledger:a=>S.ledger=a,own:a=>S.own=a,rents:a=>S.rents=Object.fromEntries(a.map(({id,...r})=>[id,r])),meta:a=>{const g=a.find(x=>x.id==='goals');S.goals=g?body(g):{};const c=a.find(x=>x.id==='cash');S.cash=c?body(c):null;S.hide=!!a.find(x=>x.id==='view')?.hide},snaps:a=>S.snaps=Object.fromEntries(a.map(({id,...r})=>[id,r]))};
   for(const n of cols)db.collection(n).onSnapshot(s=>{if(s.empty&&s.metadata?.fromCache)return;put[n](s.docs.map(d=>({...clone(d.data()),id:d.id})));if(!s.metadata?.fromCache)got.add(n);
     if(!ready&&got.size===cols.length){ready=true;render();if(pend){D=pend;const d=$('#ed');d.innerHTML=edHTML();d.showModal();pend=null}}
     else if(ready)dirty();
