@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>빅터박의 자산관리</title>
+<title>빅터박의 낙찰장부</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="../manifest.webmanifest">
@@ -47,7 +47,7 @@ main{padding-block:24px 72px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:760px){header .wrap{min-height:52px;justify-content:space-between;gap:10px}#hide{min-height:40px}nav{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--top);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{padding:0;min-height:58px;font-size:16px;border-bottom:0;border-top:4px solid transparent}nav button[aria-current=page]{border-top-color:#f4745a}main{padding-bottom:110px}}
 </style>
-<header><div class="wrap"><h1><a href="../" style="color:inherit;text-decoration:none" aria-label="첫 화면으로">&larr;&nbsp; 빅터박의 자산관리</a></h1><button id="hide" data-act="hide" hidden>금액 숨기기</button>
+<header><div class="wrap"><h1><a href="../" style="color:inherit;text-decoration:none" aria-label="첫 화면으로">&larr;&nbsp; 빅터박의 낙찰장부</a></h1><button id="hide" data-act="hide" hidden>금액 숨기기</button>
 <nav aria-label="메뉴"><button data-tab="home">홈</button><button data-tab="auc">경매</button><button data-tab="props">자산</button><button data-tab="rent">월세</button></nav></div></header>
 <main class="wrap"><div id="note" role="status" class="mute" style="padding:48px 0">자료를 불러오는 중입니다.</div><div id="view" hidden></div></main>
 <style>
@@ -1181,7 +1181,7 @@ const A={
   ad('단타 진행',flips().map(p=>({'물건명':p.name,'단계':p.status==='매도완료'?'매도완료':p.flip.st,'명의':p.flip.owner,'낙찰일':p.flip.winDate,'낙찰가':p.buyPrice,'취득 비용':acqOf(p),'비용 합계':Math.round(spent(p)*10)/10,'매도일':p.sellDate,'매도가':p.sellPrice,'처음 예상 이익':p.flip.plan?.profit,'실제 이익(세전)':p.status==='매도완료'?Math.round(flipReal(p)):'','처음 예상 순수익(내 몫)':p.flip.plan?.net,'실제 순수익(내 몫)':p.status==='매도완료'?Math.round(netOf(p)):'','영수증':paper(p).length})));
   ad('개인 목표',S.own.slice().sort((a,b)=>a.year<b.year?-1:a.year>b.year?1:(a.at||0)-(b.at||0)).map(o=>({'연도':o.year,'목표':o.title,'지금':o.target!=null?o.now??o.start??0:'','목표 숫자':o.target,'단위':o.unit,'반복':o.per?perT(o.per):'','한 날 수':o.per?ogCnt(o):'','진행':o.per?Math.min(100,Math.floor(ogCnt(o)/ogYT(o)*100))+'%':o.target!=null?Math.floor(ogPct(o))+'%':'','결과':ogDone(o)?'달성':'진행 중','기한':o.date,'메모':o.memo})));
   ad('매도완료',S.props.filter(p=>p.status==='매도완료').map(p=>({...pr(p),'매도가':p.sellPrice,'매도일':p.sellDate})));
-  save(dl,'빅터박의 자산관리 '+today()+'.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}),'엑셀로 저장했습니다.')}
+  save(dl,'빅터박의 낙찰장부 '+today()+'.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}),'엑셀로 저장했습니다.')}
 };
 async function save(dl,filename,data,msg){try{await dl.save({filename,data});toast(msg)}catch(e){toast(e.code==='declined'?'저장을 취소했습니다.':e.code==='host_unavailable'?'이 앱에서는 저장이 안 됩니다. 컴퓨터나 인터넷 브라우저에서 열어 주세요.':'파일을 저장하지 못했습니다. 다시 눌러 주세요.')}}
 
