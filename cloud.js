@@ -39,6 +39,11 @@
       doc: path => {
         const [c, id] = path.split("/");
         return {
+          async get() { // 빌라 실거래처럼 큰 공개 자료는 홈페이지에 함께 올린 파일에서 읽음
+            if (c === "vil") { const r = await fetch("vil/" + id + ".json"); const d = r.ok ? await r.json() : null; return { exists: !!d, data: () => d }; }
+            if (!cache.has(c)) await load(c);
+            const d = cache.get(c).get(id); return { exists: !!d, data: () => d };
+          },
           async set(data) {
             must(await table().upsert({ owner, col: space + "." + c, id, data, updated_at: new Date().toISOString() }, { onConflict: "owner,col,id" }));
             cache.get(c)?.set(id, data); emit(c);
