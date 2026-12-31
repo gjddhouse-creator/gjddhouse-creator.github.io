@@ -57,6 +57,28 @@
     };
   }
 
+  /* 매일 모으는 대법원 경매 물건과 국토부 실거래(다른 보관함). 읽기만 함.
+     공개용 키는 여기 적지 않고 본인 보관함에서 꺼냄 */
+  function makeCourt(owner) {
+    let c = null;
+    const client = k => window.supabase.createClient("https://wrlhtlopsmqefnlqobwr.supabase.co", k, { auth: { storageKey: "court-read", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    const get = async () => {
+      if (c) return c;
+      const r = must(await sb.from("my_docs").select("data").eq("col", "home.link").eq("id", "court"));
+      if (!r[0]?.data?.key) throw Object.assign(new Error("need key"), { need: true });
+      return c = client(r[0].data.key);
+    };
+    return {
+      async connect(k) {
+        const t = client(k); must(await t.from("court_items").select("item_key").limit(1));
+        must(await sb.from("my_docs").upsert({ owner, col: "home.link", id: "court", data: { key: k }, updated_at: new Date().toISOString() }, { onConflict: "owner,col,id" }));
+        c = t;
+      },
+      items: async no => must(await (await get()).from("court_items").select("case_no,maemul_ser,court_name,usage_nm,sido,sigu,dong,ri,lotno,ld_code,buld_nm,buld_list,print_st,area_text,area_sqm,appraisal_price,min_bid_price,fail_count,bid_date,remarks").eq("case_no", no).order("court_name").order("maemul_ser").limit(100)),
+      trades: async q => must(await (await get()).from("rtms_transactions").select("jibun,building_name,exclusive_area_sqm,floor,deal_date,deal_amount_manwon,build_year,cancel_date").eq("kind", q.kind).eq("lawd_cd", q.lawd).eq("dong_legal", q.dong).gte("deal_date", q.since).gte("exclusive_area_sqm", q.area * .97 - 1).lte("exclusive_area_sqm", q.area * 1.03 + 1).order("deal_date", { ascending: false }).limit(1000))
+    };
+  }
+
   /* 파일로 저장 */
   const downloads = {
     async save({ filename, data }) {
@@ -69,7 +91,7 @@
   };
 
   window.Cloud = {
-    sb, session, makeDb, downloads,
+    sb, session, makeDb, makeCourt, downloads,
     /* 프로그램 화면용: 로그인이 안 되어 있으면 첫 화면으로 보냄 */
     async guard(home) {
       const s = await session();
