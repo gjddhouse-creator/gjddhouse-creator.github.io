@@ -59,6 +59,14 @@
 
   /* 매일 모으는 대법원 경매 물건과 국토부 실거래(다른 보관함). 읽기만 함.
      공개용 키는 여기 적지 않고 본인 보관함에서 꺼냄 */
+  const guOf = ({ sido, sigu }) => {
+    const p = ({ 광주광역시: "전남광주통합특별시", 전라남도: "전남광주통합특별시", 강원도: "강원특별자치도", 전라북도: "전북특별자치도" })[sido] || sido;
+    if (sido.startsWith("세종")) return ["세종특별자치시 세종특별자치시"];
+    if (sigu === "화성시") return ["동탄구", "만세구", "병점구", "효행구"].map(x => "경기도 화성시 " + x);
+    if (sigu === "부천시") return ["원미구", "소사구", "오정구"].map(x => "경기도 부천시 " + x);
+    if (sido === "인천광역시") { const m = { 서구: ["서해구", "검단구"], 중구: ["제물포구", "영종구"], 동구: ["제물포구", "영종구"], 남구: ["미추홀구"] }[sigu]; if (m) return m.map(x => "인천광역시 " + x); }
+    return [p + " " + sigu];
+  };
   function makeCourt(owner) {
     let c = null;
     const client = k => window.supabase.createClient("https://wrlhtlopsmqefnlqobwr.supabase.co", k, { auth: { storageKey: "court-read", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
@@ -74,8 +82,9 @@
         must(await sb.from("my_docs").upsert({ owner, col: "home.link", id: "court", data: { key: k }, updated_at: new Date().toISOString() }, { onConflict: "owner,col,id" }));
         c = t;
       },
+      top: async () => must(await (await get()).from("daily_top").select("day,at,n,rows").order("day", { ascending: false }).limit(1))[0] || null,
       items: async no => must(await (await get()).from("court_items").select("case_no,maemul_ser,court_name,usage_nm,sido,sigu,dong,ri,lotno,ld_code,buld_nm,buld_list,print_st,area_text,area_sqm,appraisal_price,min_bid_price,fail_count,bid_date,remarks").eq("case_no", no).order("court_name").order("maemul_ser").limit(100)),
-      trades: async q => must(await (await get()).from("rtms_transactions").select("jibun,building_name,exclusive_area_sqm,floor,deal_date,deal_amount_manwon,build_year,cancel_date").eq("kind", q.kind).eq("lawd_cd", q.lawd).eq("dong_legal", q.dong).gte("deal_date", q.since).gte("exclusive_area_sqm", q.area * .97 - 1).lte("exclusive_area_sqm", q.area * 1.03 + 1).order("deal_date", { ascending: false }).limit(1000))
+      trades: async q => must(await (await get()).from("rtms_transactions").select("jibun,building_name,exclusive_area_sqm,floor,deal_date,deal_amount_manwon,build_year,cancel_date").eq("kind", q.kind).in("sido_gu", guOf(q.x)).eq("dong_legal", q.dong).gte("deal_date", q.since).gte("exclusive_area_sqm", q.area * .97 - 1).lte("exclusive_area_sqm", q.area * 1.03 + 1).order("deal_date", { ascending: false }).limit(1000))
     };
   }
 
