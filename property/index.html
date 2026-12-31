@@ -67,6 +67,9 @@ main{padding-block:24px 72px}
 .goal .track{height:22px}.goal.now{font-weight:750}.goal .track i{background:var(--dep)}.goal.now .track i{background:var(--red)}
 .own{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,16em) 3.2em 7em;gap:4px 16px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}.own .todo{border:0;padding:9px 0;grid-column:1}.own .r{text-align:right;grid-column:3}.own>button:last-child{grid-column:4;padding:0 8px}
 @media(max-width:600px){.own{grid-template-columns:minmax(0,1fr) auto 6em}.own .r{grid-column:2}.own>button:last-child{grid-column:3}.own .track{grid-row:2;grid-column:1/-1;margin-bottom:12px}}
+.day{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.day button{flex:none}
+.own.hab{grid-template-columns:minmax(0,1fr) 21em 7em}.own.hab>:last-child{grid-column:3}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.week button{padding:0;border-color:var(--dep);font-weight:550}.week button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--bg);font-weight:750}.week .now{border:2px solid var(--ink)}.week button:disabled{opacity:.4;cursor:default}
+@media(max-width:600px){.own.hab{grid-template-columns:minmax(0,1fr) 6.4em}.own.hab>:last-child{grid-column:2;grid-row:1}.own.hab .week{grid-row:2;grid-column:1/-1;margin-bottom:12px}}
 .sec{margin-top:44px;padding-top:18px;border-top:3px solid var(--ink)}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.cols aside{order:-1}.top{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .barbox{grid-column:1/-1;grid-row:2}.bar{height:18px}.nums b{font-size:19px}}
@@ -212,7 +215,7 @@ function events(){const ev=[];
     if(p.useUnits)for(const u of uns(p))if(u.yrent>0&&isDate(u.yDate)){let d=u.yDate;while(d<today())d=addM(d,12);ev.push({date:d,title:p.name+' '+u.name+' 연세 받는 날',sub:[u.tenant,w(u.yrent)].filter(Boolean).join(', '),pid:p.id,kind:'year'})}
     for(const l of loansOf(p))if(isDate(l.end))ev.push({date:l.end,title:p.name+(l.bank?' '+l.bank:'')+' 대출 만기',sub:w(l.bal),pid:p.id,kind:'loan'})}
   for(const t of S.todos)if(isDate(t.date))ev.push({date:t.date,title:t.title,sub:[t.pid?pname(t.pid):'',t.memo].filter(Boolean).join(', '),tid:t.id,done:t.done});
-  for(const o of S.own)if(isDate(o.date))ev.push({date:o.date,title:o.title,sub:['개인 목표',o.memo].filter(Boolean).join(', '),gid:o.id,done:ogDone(o)});
+  for(const o of S.own)if(!o.per&&isDate(o.date))ev.push({date:o.date,title:o.title,sub:['개인 목표',o.memo].filter(Boolean).join(', '),gid:o.id,done:ogDone(o)});
   ev.push(...taxDates());
   return ev.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)}
 function rentRows(m){const r=[];for(const p of live()){if(p.useUnits)for(const u of uns(p)){{if(u.rent>0)r.push({key:p.id+'~'+u.id,name:p.name+' '+u.name,who:u.tenant,amt:u.rent+(u.fee||0),day:p.rentDay,sub:u.fee?'월세 '+w(u.rent)+' + 관리비 '+w(u.fee):''});if(u.yrent>0&&isDate(u.yDate)&&u.yDate.slice(5,7)===m.slice(5,7)&&u.yDate.slice(0,7)<=m)r.push({key:p.id+'~'+u.id+'~y',name:p.name+' '+u.name+' 연세',who:u.tenant,amt:u.yrent,day:+u.yDate.slice(8),sub:'1년 치'})}}else if(p.rent>0)r.push({key:p.id,name:p.name,who:p.tenant,amt:p.rent,day:p.rentDay})}return r}
@@ -235,11 +238,24 @@ function urgent(){const o=[];
 const nf=n=>(+n||0).toLocaleString('ko-KR',{maximumFractionDigits:2}),num=t=>{const n=parseFloat(String(t??'').replace(/[,\s]/g,''));return isNaN(n)?null:n};
 const ogYear=()=>String(+today().slice(0,4)+(today().slice(5,7)==='12'?1:0));
 const ogPct=o=>{const a=o.start||0,n=o.now??a;return o.target===a?(n===a?100:0):Math.max(0,Math.min(100,(n-a)/(o.target-a)*100))};
-const ogDone=o=>o.target!=null?ogPct(o)>=100:!!o.done;
+/* 반복 목표: per는 일주일에 몇 번(7이면 매일), days는 한 날짜 */
+const addD=(d,n)=>{const x=pd(d);x.setDate(x.getDate()+n);return ds(x)},perT=n=>n===7?'매일':'주 '+n+'번';
+const ogWeek=()=>{const t=today(),m=addD(t,-((pd(t).getDay()+6)%7));return [0,1,2,3,4,5,6].map(i=>addD(m,i))};
+const ogCnt=o=>Object.keys(o.days||{}).length,ogYT=o=>Math.ceil((pd((+o.year+1)+'-01-01')-pd(o.year+'-01-01'))/864e5*o.per/7-.01);
+const ogWk=o=>ogWeek().filter(d=>o.days?.[d]).length,ogToday=o=>o.per&&today().slice(0,4)===o.year;
+const ogRun=o=>{let d=today(),n=0;if(!o.days?.[d])d=addD(d,-1);while(o.days?.[d]){n++;d=addD(d,-1)}return n};
+const ogLeft=()=>S.own.filter(o=>ogToday(o)&&!o.days?.[today()]&&ogWk(o)<o.per);
+function ogRow(o){const t=today(),run=ogRun(o),on=ogToday(o),d1=!!o.days?.[t];
+  return `<div class="own hab"><button class="todo" data-act="og" data-id="${esc(o.id)}"><b>${esc(o.title)}</b><span class="small mute">${[perT(o.per),on?'이번 주 '+ogWk(o)+'일':'','올해 '.replace('올해',o.year===t.slice(0,4)?'올해':o.year+'년')+ogCnt(o)+'일',on&&run>1?run+'일 연속':'',esc(o.memo)].filter(Boolean).join(' · ')}</span></button>
+  <span class="week">${ogWeek().map((d,i)=>{const ok=!!o.days?.[d],no=d>t||d.slice(0,4)!==o.year;return `<button data-act="ogd" data-id="${esc(o.id)}" data-v="${d}" aria-pressed="${ok}" aria-label="${+d.slice(5,7)}월 ${+d.slice(8)}일 ${ok?'했음':'안 함'}" ${no?'disabled':''} ${d===t?'class="now"':''}>${'월화수목금토일'[i]}</button>`}).join('')}</span>
+  ${on?`<button data-act="ogd" data-id="${esc(o.id)}" data-v="${t}" class="${d1?'':'main'}">${d1?'오늘 취소':'오늘 했음'}</button>`:`<span class="small mute" style="text-align:center">${o.year>t.slice(0,4)?'1월 1일부터':'지난 목표'}</span>`}</div>`}
+const ogDone=o=>o.per?ogCnt(o)>=ogYT(o):o.target!=null?ogPct(o)>=100:!!o.done;
 function ownHTML(){const cur=ogYear(),y=V.oy||cur,ys=[...new Set([cur,...S.own.map(o=>o.year)])].sort(),a=S.own.filter(o=>o.year===y).sort((p,q)=>ogDone(p)-ogDone(q)||(p.at||0)-(q.at||0)),n=a.filter(ogDone).length;
   return `<section class="sec" id="own"><div class="head"><h2>${esc(y)}년 개인 목표${a.length?` <span class="mute" style="font-weight:550;font-size:16px">${a.length}개 중 ${n}개 달성</span>`:''}</h2><button data-act="og">목표 추가</button></div>
   ${ys.length>1?`<div class="chips">${ys.map(k=>`<button data-act="ogy" data-v="${esc(k)}" aria-pressed="${k===y}">${esc(k)}년</button>`).join('')}</div>`:''}
-  ${a.length?a.map(o=>{const d=ogDone(o),N=o.target!=null,p=N?ogPct(o):0,left=isDate(o.date)&&!d?days(o.date):null;return `<div class="own"><button class="todo" data-act="og" data-id="${esc(o.id)}"><b>${esc(o.title)}</b><span class="small mute">${[N?`지금 ${nf(o.now??o.start)}${esc(o.unit)} / 목표 ${nf(o.target)}${esc(o.unit)}`:'',isDate(o.date)?kd(o.date)+'까지'+(left!=null&&left<=60?`, <span class="${left<=30?'redt':''}">${dd(left)}</span>`:''):'',esc(o.memo)].filter(Boolean).join(' · ')||'눌러서 고치기'}</span></button>${N?`<span class="track" role="img" aria-label="${Math.floor(p)}% 진행"><i style="width:${p}%"></i></span><b class="r">${d?'달성':Math.floor(p)+'%'}</b><button data-act="ogn" data-id="${esc(o.id)}">기록</button>`:`<b class="r">${d?'달성':''}</b><button data-act="ogt" data-id="${esc(o.id)}">${d?'되돌리기':'끝냄'}</button>`}</div>`}).join(''):'<p class="mute">아직 적은 목표가 없습니다. 숫자로 세는 목표는 진행률이 막대로 나오고, 숫자가 없는 목표는 끝냈는지만 표시합니다.</p>'}</section>`}
+  ${a.length?a.map(o=>{if(o.per)return ogRow(o);const d=ogDone(o),N=o.target!=null,p=N?ogPct(o):0,left=isDate(o.date)&&!d?days(o.date):null;return `<div class="own"><button class="todo" data-act="og" data-id="${esc(o.id)}"><b>${esc(o.title)}</b><span class="small mute">${[N?`지금 ${nf(o.now??o.start)}${esc(o.unit)} / 목표 ${nf(o.target)}${esc(o.unit)}`:'',isDate(o.date)?kd(o.date)+'까지'+(left!=null&&left<=60?`, <span class="${left<=30?'redt':''}">${dd(left)}</span>`:''):'',esc(o.memo)].filter(Boolean).join(' · ')||'눌러서 고치기'}</span></button>${N?`<span class="track" role="img" aria-label="${Math.floor(p)}% 진행"><i style="width:${p}%"></i></span><b class="r">${d?'달성':Math.floor(p)+'%'}</b><button data-act="ogn" data-id="${esc(o.id)}">기록</button>`:`<b class="r">${d?'달성':''}</b><button data-act="ogt" data-id="${esc(o.id)}">${d?'되돌리기':'끝냄'}</button>`}</div>`}).join(''):'<p class="mute">아직 적은 목표가 없습니다. 매일 하는 목표는 하루 한 번 눌러 표시하고, 숫자로 세는 목표는 진행률이 막대로 나오고, 숫자가 없는 목표는 끝냈는지만 표시합니다.</p>'}</section>`}
+
+const REP=['반복 없음',...[7,6,5,4,3,2,1].map(perT)];
 
 /* 화면 */
 const T={};
@@ -256,7 +272,7 @@ T.home=()=>{const ps=live().sort((a,b)=>(b.price||0)-(a.price||0)),t=totals(ps),
   <div class="cols"><section><div class="head"><h2>보유 ${ps.length}곳</h2><button class="main" data-act="add">물건 추가</button></div>
   <div class="key"><span><i class="l"></i>대출</span><span><i class="d"></i>보증금·가족 돈</span><span><i class="e"></i>남는 가치</span><span class="mute">막대 전체 길이가 시세, 공투는 전체 기준</span></div>
   ${ps.map(p=>{const L=p.loan||0,D=dep(p)+owed(p),E=Math.max(0,eq(p)),W=(p.price||0)/mx*100,x=L+D+E||1;return `<button class="row" data-act="edit" data-id="${esc(p.id)}"><span><b>${esc(p.name)}</b><span class="small mute">${esc([p.use==='기타'?p.kind:p.use,p.kind===p.project?'':p.project,(p.partners||[]).length?'공투':'',p.loan==null?'대출 미입력':'',owed(p)?(p.owedTo||'가족·지인')+' 돈 '+w(owed(p)):''].filter(Boolean).join(', '))}</span></span><span class="barbox"><span class="bar" style="width:${W}%"><i class="l" style="width:${L/x*100}%"></i><i class="d" style="width:${D/x*100}%"></i><i class="e" style="width:${E/x*100}%"></i></span></span><span class="r"><b>${w(p.price)}</b><span class="small mute">순자산 ${mine(p)==null?'<span class="redt">미입력</span>':w(mine(p))}</span></span></button>`}).join('')}</section>
-  <aside><h2>지금 챙길 것</h2><div style="margin-top:8px">${u.length?u.map(o=>`<button class="todo ${o.hot?'hot':''}" ${o.pid?`data-act="edit" data-id="${esc(o.pid)}"`:o.tid?`data-act="todo" data-id="${esc(o.tid)}"`:o.gid?`data-act="og" data-id="${esc(o.gid)}"`:o.m?`data-act="month" data-v="${o.m}"`:`data-tab="${o.tab}"`}><b>${esc(o.t)}</b><span class="small">${esc(o.s)}</span></button>`).join(''):'<p class="mute" style="padding:12px 0">급한 일이 없습니다.</p>'}</div>
+  <aside>${ogLeft().length?`<h2>오늘 할 것</h2><div style="margin:8px 0 26px">${ogLeft().map(o=>`<div class="day"><b>${esc(o.title)}</b><button class="main" data-act="ogd" data-id="${esc(o.id)}" data-v="${today()}">했음</button></div>`).join('')}</div>`:''}<h2>지금 챙길 것</h2><div style="margin-top:8px">${u.length?u.map(o=>`<button class="todo ${o.hot?'hot':''}" ${o.pid?`data-act="edit" data-id="${esc(o.pid)}"`:o.tid?`data-act="todo" data-id="${esc(o.tid)}"`:o.gid?`data-act="og" data-id="${esc(o.gid)}"`:o.m?`data-act="month" data-v="${o.m}"`:`data-tab="${o.tab}"`}><b>${esc(o.t)}</b><span class="small">${esc(o.s)}</span></button>`).join(''):'<p class="mute" style="padding:12px 0">급한 일이 없습니다.</p>'}</div>
   ${bl.length?`<details style="margin-top:22px"><summary style="cursor:pointer;font-weight:700;min-height:44px;padding-top:10px">채워야 할 빈칸 ${bl.length}곳</summary>${bl.map(([p,b])=>`<button class="todo" data-act="edit" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><span class="small">${esc(b.join(', '))}</span></button>`).join('')}</details>`:''}</aside></div>
   <section class="sec"><div class="head"><h2>순자산 목표</h2><button data-act="goals">목표 수정</button></div>
   <div class="goal now"><span>현재</span><span class="track"><i style="width:${Math.max(0,t.net/gm*100)}%"></i></span><span class="r">${w(t.net)}</span></div>
@@ -429,16 +445,19 @@ const A={
  cash(){ask('현금',`<div class="fg">${inp('m-amt','지금 있는 현금 (만원)','money','','',S.cash?.amt)}${inp('m-memo','메모','text','','예: 12월 통장 기준',S.cash?.memo)}</div>`,async g=>{const o={amt:g('m-amt')||0,memo:g('m-memo'),at:today()};if(!await write('meta/cash',o))return false;S.cash=o;await snap(S.props);toast('현금을 저장했습니다.')})},
  goals(){const y=+today().slice(0,4),ys=[...new Set([...Object.keys(S.goals).filter(k=>+k>=y),...[0,1,2,3,4].map(i=>String(y+i))])].sort();ask('순자산 목표',`<div class="fg">${ys.map(k=>inp('g'+k,k+'년 (만원)','money','','',S.goals[k])).join('')}</div>`,async g=>{const o={...S.goals};for(const k of ys){const v=g('g'+k);if(v==null)delete o[k];else o[k]=v}if(!await write('meta/goals',o))return false;toast('목표를 저장했습니다.')})},
  ogy(b){V.oy=b.dataset.v;render()},
+ ogd(b){const o=S.own.find(x=>x.id===b.dataset.id),d=b.dataset.v;if(!o)return;const flip=()=>{const c=S.own.find(x=>x.id===o.id)||o;c.days={...(c.days||{})};if(c.days[d])delete c.days[d];else c.days[d]=1;render();return write('own/'+c.id,body(c))},was=o.days?.[d];
+  flip().then(ok=>{if(!ok)return;if(!was)toast(d===today()?'오늘 했다고 표시했습니다.':(+d.slice(5,7))+'월 '+(+d.slice(8))+'일에 했다고 표시했습니다.',flip);else toast('표시를 지웠습니다.',flip)})},
  ogt(b){const o=S.own.find(x=>x.id===b.dataset.id);if(o)write('own/'+o.id,{...body(o),done:!o.done}).then(ok=>ok&&toast(o.done?'다시 진행 중으로 바꿨습니다.':'달성했습니다. 축하합니다.'))},
  ogn(b){const o=S.own.find(x=>x.id===b.dataset.id);if(!o)return;ask(o.title,`<div class="fg">${inp('n-now','지금까지'+(o.unit?' ('+o.unit+')':''),'text','w','',o.now??o.start??0)}</div><p class="small mute">목표는 ${nf(o.target)}${esc(o.unit)}입니다. 지금까지의 합계나 현재 숫자를 적으세요.</p>`,async g=>{const n=num(g('n-now'));if(n==null){toast('숫자를 적어 주세요.');return false}const x={...body(o),now:n};if(!await write('own/'+o.id,x))return false;toast(ogDone(x)&&!ogDone(o)?'목표를 달성했습니다. 축하합니다.':'기록했습니다.')});const e=$('#n-now');e.inputMode='decimal';e.select()},
  og(b){const o=S.own.find(x=>x.id===b.dataset.id),v=o||{year:V.oy||ogYear()},c=+today().slice(0,4),ys=[...new Set([v.year,...[0,1,2,3,4].map(i=>String(c+i))])].sort();
-  ask(o?'개인 목표 수정':'개인 목표 추가',`<div class="fg">${inp('o-title','목표','text','w','예: 책 12권 읽기',v.title)}${inp('o-year','연도','sel',ys,'',v.year)}${inp('o-date','언제까지 (선택)','date','','',v.date)}${inp('o-target','목표 숫자 (선택)','text','','예: 12',v.target)}${inp('o-unit','단위','text','','예: 권, 회, 만원, kg',v.unit)}${inp('o-now','지금 숫자','text','','',v.now)}${inp('o-start','시작 숫자 (줄이는 목표만)','text','','비우면 0부터',v.start)}${inp('o-memo','메모','text','w','',v.memo)}</div>`,async g=>{
-   const n={title:g('o-title'),year:g('o-year'),date:g('o-date'),target:num(g('o-target')),unit:g('o-unit'),now:num(g('o-now')),start:num(g('o-start')),memo:g('o-memo'),done:!!v.done,at:v.at||Date.now()};
-   if(!n.title){toast('목표를 적어 주세요.');return false}if(g('o-target')&&n.target==null){toast('목표 숫자는 숫자로 적어 주세요.');return false}
+  ask(o?'개인 목표 수정':'개인 목표 추가',`<div class="fg">${inp('o-title','목표','text','w','예: 책 12권 읽기',v.title)}${inp('o-year','연도','sel',ys,'',v.year)}${inp('o-rep','반복','sel',REP,'',v.per?perT(v.per):REP[0])}${inp('o-date','언제까지 (선택)','date','','',v.date)}${inp('o-target','목표 숫자 (선택)','text','','예: 12',v.target)}${inp('o-unit','단위','text','','예: 권, 회, 만원, kg',v.unit)}${inp('o-now','지금 숫자','text','','',v.now)}${inp('o-start','시작 숫자 (줄이는 목표만)','text','','비우면 0부터',v.start)}${inp('o-memo','메모','text','w','',v.memo)}</div>`,async g=>{
+   const rp=g('o-rep'),n={per:rp===REP[0]?null:rp==='매일'?7:+rp.match(/\d/)[0],days:v.days||{},title:g('o-title'),year:g('o-year'),date:g('o-date'),target:num(g('o-target')),unit:g('o-unit'),now:num(g('o-now')),start:num(g('o-start')),memo:g('o-memo'),done:!!v.done,at:v.at||Date.now()};
+   if(!n.title){toast('목표를 적어 주세요.');return false}if(n.per)Object.assign(n,{target:null,now:null,start:null});else if(g('o-target')&&n.target==null){toast('목표 숫자는 숫자로 적어 주세요.');return false}
    if(n.target!=null&&n.start==null&&n.now>n.target&&!o){toast('지금 숫자가 목표보다 큽니다. 줄이는 목표면 시작 숫자도 적어 주세요.');return false}
    if(n.target!=null&&n.target===(n.start||0)){toast('시작 숫자와 목표 숫자가 같습니다.');return false}
    if(!await write('own/'+(o?.id||uid()),n))return false;V.oy=n.year;toast('목표를 저장했습니다.')},
-   o&&(()=>write('own/'+o.id,null).then(ok=>ok&&toast('목표를 지웠습니다.',()=>write('own/'+o.id,body(o))))))},
+   o&&(()=>write('own/'+o.id,null).then(ok=>ok&&toast('목표를 지웠습니다.',()=>write('own/'+o.id,body(o))))));
+  const sh=()=>{const h=$('#o-rep').value!==REP[0];for(const k of ['date','target','unit','now','start'])$('#o-'+k).closest('label').hidden=h};sh();$('#o-rep').onchange=sh},
  async ics(){const dl=await claude.use('downloads');if(!dl)return toast('이 화면에서는 파일을 저장할 수 없습니다.');
   const e=s=>String(s||'').replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n'),c=s=>s.replace(/-/g,''),st=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
   const ev=events().filter(x=>!x.done&&x.date>=today()),h=s=>{let n=0;for(const ch of s)n=(n*31+ch.codePointAt(0))>>>0;return n.toString(36)};
@@ -455,7 +474,7 @@ const A={
   ad('장부',S.ledger.slice().sort((a,b)=>a.date<b.date?-1:1).map(l=>({'날짜':l.date,'구분':l.io,'항목':l.cat,'물건명':pname(l.pid),'금액':l.amt,'메모':l.memo})));
   ad('일정',events().map(x=>({'날짜':x.date,'내용':x.title,'참고':x.sub,'완료':x.done?'끝냄':''})));
   ad('현금·목표',[{'항목':'현금','금액(만원)':cash(),'메모':S.cash?.memo||''},...Object.keys(S.goals).sort().map(k=>({'항목':k+'년 순자산 목표','금액(만원)':S.goals[k],'메모':''}))]);
-  ad('개인 목표',S.own.slice().sort((a,b)=>a.year<b.year?-1:a.year>b.year?1:(a.at||0)-(b.at||0)).map(o=>({'연도':o.year,'목표':o.title,'지금':o.target!=null?o.now??o.start??0:'','목표 숫자':o.target,'단위':o.unit,'진행':o.target!=null?Math.floor(ogPct(o))+'%':'','결과':ogDone(o)?'달성':'진행 중','기한':o.date,'메모':o.memo})));
+  ad('개인 목표',S.own.slice().sort((a,b)=>a.year<b.year?-1:a.year>b.year?1:(a.at||0)-(b.at||0)).map(o=>({'연도':o.year,'목표':o.title,'지금':o.target!=null?o.now??o.start??0:'','목표 숫자':o.target,'단위':o.unit,'반복':o.per?perT(o.per):'','한 날 수':o.per?ogCnt(o):'','진행':o.per?Math.min(100,Math.floor(ogCnt(o)/ogYT(o)*100))+'%':o.target!=null?Math.floor(ogPct(o))+'%':'','결과':ogDone(o)?'달성':'진행 중','기한':o.date,'메모':o.memo})));
   ad('매도완료',S.props.filter(p=>p.status==='매도완료').map(p=>({...pr(p),'매도가':p.sellPrice,'매도일':p.sellDate})));
   save(dl,'부동산 통합관리 '+today()+'.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}),'엑셀로 저장했습니다.')}
 };
