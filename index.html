@@ -10,13 +10,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="빅터박의 작업실">
-<meta name="theme-color" content="#141210">
+<meta name="theme-color" content="#201e24">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; manifest-src 'self'; connect-src https://wpizjxgzwtnvpxrvbzah.supabase.co; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141210'/%3E%3Cpath d='M8 24V13l8-6 8 6v11z' fill='%23f4745a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/hahmlet@6.0.1/index.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#f3efe9);--mute:light-dark(#5d5850,#b3aba0);--line:light-dark(#cfc9c0,#3b3631);--red:light-dark(#c8371e,#f4745a);--top:light-dark(#141210,#0c0b0a)}
+:root{color-scheme:dark;--bg:#0f0f14;--panel:#1c1b22;--ink:#f6efe9;--mute:#b9b4bb;--line:#f6efe92b;--red:#ff9d86;--lamp:#f2b27a}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
@@ -28,20 +29,25 @@ input{width:100%;min-height:50px;padding:10px 12px;border:1px solid var(--line);
 select{width:100%;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:inherit;font:inherit;font-weight:450;margin-top:4px}label{display:block;font-size:14px;font-weight:600}label input{margin-top:4px;font-weight:450}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .mute{color:var(--mute)}.small{font-size:14px}.redt{color:var(--red)}
-#gate{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--bg)}
-#gate .art{background:var(--top);display:flex;align-items:flex-end;overflow:hidden}
-#gate .art svg{display:block;width:100%;height:auto}
-#gate form{align-self:center;justify-self:center;width:min(360px,86%);display:grid;gap:16px;padding:32px 0}
-#gate h1{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:8px}
-#gate button{min-height:52px;font-size:17px}
-@media(max-width:760px){#gate{grid-template-columns:minmax(0,1fr);grid-template-rows:34vh 1fr}#gate form{align-self:start;padding-top:36px}#gate .art svg{height:100%;width:auto;min-width:100%}}
-#home{max-width:880px;margin:auto;padding:clamp(28px,6vh,64px) 20px 64px}
-#home header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:28px}
-#home h1{font-size:clamp(30px,5vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
-.one{display:flex;align-items:center;gap:14px}.one .gap{visibility:hidden}
-.row{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:76px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;padding:12px 2px;width:100%;text-align:left}
-a.row:hover b{color:var(--red)}.row b{display:block;font-size:19px;font-weight:700}.row svg{flex:none}
-#home footer{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:30px}
+/* 사진: 휴대폰은 위에서 아래로, 컴퓨터는 오른쪽 절반 */
+main{position:relative;min-height:100%;isolation:isolate}
+.ph{position:absolute;inset:0 0 auto;z-index:-1;aspect-ratio:1170/2532;max-height:100%;background:url(night-m.jpg) top/100% auto no-repeat}
+h1,.row b{font-family:"Hahmlet Variable","Pretendard Variable",Pretendard,serif}
+h1{font-size:38px;font-weight:500;letter-spacing:-.04em;line-height:1.1}
+.in{display:flex;flex-direction:column;min-height:100dvh;padding:max(44px,env(safe-area-inset-top)) 24px max(18px,env(safe-area-inset-bottom))}
+#day,.sub{color:#eadfda;font-size:15px;margin-top:8px}
+.low{margin-top:auto;padding-top:min(76vw,330px)}
+#login{display:grid;gap:14px}#login button{min-height:52px;font-size:17px;margin-top:4px}#login input{background:#0f0f14b8;border-color:#f6efe952}
+.one{display:flex;align-items:center;border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:76px;color:inherit;text-decoration:none;padding:10px 0;width:100%}
+.row b{display:block;font-size:19px;font-weight:500;letter-spacing:-.03em;line-height:1.35}.row svg{flex:none;width:27px;height:27px;fill:none;stroke:var(--lamp);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+a.row:hover b{color:var(--lamp)}.one .ed{display:none;flex:none;margin-left:16px;min-width:44px}.editing .ed{display:block}.editing .row svg{display:none}
+#home footer{display:flex;flex-wrap:wrap;gap:0 20px;border-top:1px solid var(--line);padding-top:8px;margin-top:0}
+@media(min-width:620px){
+  .ph{inset:0 0 0 auto;width:56%;aspect-ratio:auto;background:linear-gradient(90deg,#0f0f14,#0f0f1400 26%),url(night-pc.jpg) 62% 42%/cover;position:fixed}
+  .in{width:44%;max-width:620px;padding:clamp(40px,8vh,88px) clamp(28px,4vw,72px) 32px;margin-left:max(0px,calc(22vw - 340px))}
+  h1{font-size:clamp(38px,4.2vw,60px)}.low{padding-top:48px}.row{min-height:84px}.row b{font-size:21px}
+}
 dialog{border:0;padding:24px;width:min(420px,92vw);background:var(--bg);color:var(--ink);border-radius:6px}dialog::backdrop{background:#0009}
 dialog form{display:grid;gap:14px}dialog h2{font-size:20px}.b{display:flex;gap:8px;flex-wrap:wrap}.b .main{margin-left:auto}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:4px;max-width:92vw;z-index:9}
@@ -49,20 +55,23 @@ dialog form{display:grid;gap:14px}dialog h2{font-size:20px}.b{display:flex;gap:8
 </head>
 <body>
 <main id="gate" hidden>
-  <div class="art" aria-hidden="true"><svg viewBox="0 0 600 420" preserveAspectRatio="xMidYMax slice"><circle cx="452" cy="118" r="46" fill="#f4745a"/><path d="M0 300h70v-70h84v70h36V170h92v130h30v-96h70v96h34V214l58-44 58 44v86h68v120H0z" fill="#2b2723"/><path d="M0 352h48v-58h96v58h44v-96h74v96h40v-46h92v46h28v-84h86v84h92v68H0z" fill="#46403a"/><g fill="#f3c9a5"><path d="M208 278h14v16h-14zM232 278h14v16h-14zM208 304h14v16h-14zM446 292h14v16h-14zM470 292h14v16h-14zM470 318h14v16h-14zM66 312h14v16H66zM96 312h14v16H96zM322 324h14v14h-14z"/></g></svg></div>
-  <form id="login" novalidate>
-    <div><h1>빅터박의 작업실</h1><p class="mute">본인만 들어올 수 있습니다.</p></div>
+  <div class="ph"></div>
+  <div class="in"><h1>빅터박의 작업실</h1><p class="sub">본인만 들어올 수 있습니다.</p>
+  <form id="login" class="low" novalidate>
     <label>이메일<input id="email" type="email" autocomplete="username" inputmode="email" required></label>
     <label>비밀번호<input id="pw" type="password" autocomplete="current-password" required></label>
     <button class="main" id="go">들어가기</button>
     <p id="msg" class="redt small" role="alert" style="min-height:22px"></p>
-  </form>
+  </form></div>
 </main>
 <main id="home" hidden>
-  <header><h1>빅터박의 작업실</h1><span class="mute" id="day"></span></header>
-  <div class="one"><a class="row first" href="property/"><span><b>빅터박의 낙찰장부</b><span class="mute small">경매 물건과 자산 관리</span></span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a><button class="link small gap" disabled aria-hidden="true" tabindex="-1">수정</button></div>
+  <div class="ph"></div>
+  <div class="in"><h1>빅터박의 작업실</h1><p id="day"></p>
+  <div class="low">
+  <div class="one"><a class="row first" href="property/"><span><b>빅터박의 낙찰장부</b><span class="mute small">경매 물건과 자산 관리</span></span><svg viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(0 -1)"><path d="M5 29h14M7 25h10v4H7zM13.5 8.500l3-3M23.500 18.500l3-3M12 10l3-3 10 10-3 3zM17 15 6 26"/></g></svg></a></div>
   <div id="apps"></div>
-  <footer><button class="link" data-a="add">프로그램 추가</button><button class="link" data-a="backup">전체 백업</button><button class="link" data-a="restore">자료 가져오기</button><button class="link" data-a="out">로그아웃</button></footer>
+  <footer><button class="link" data-a="add">추가</button><button class="link" data-a="mode" aria-pressed="false">편집</button><button class="link" data-a="backup">백업</button><button class="link" data-a="restore">가져오기</button><button class="link" data-a="out">로그아웃</button></footer>
+  </div></div>
   <input type="file" id="file" accept=".json,application/json" hidden>
 </main>
 <dialog id="dlg" aria-label="입력"></dialog>
@@ -83,17 +92,20 @@ $('#login').onsubmit=async e=>{e.preventDefault();const b=$('#go'),m=$('#msg');m
   if(error)m.textContent=error.code==='invalid_credentials'?'이메일이나 비밀번호가 맞지 않습니다.':error.status===429?'시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.':'지금은 연결할 수 없습니다. 잠시 뒤 다시 해 주세요.'};
 sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>show(s)));
 
+/* 이름에 든 말로 그림을 고름 */
+const icon=n=>/비율|비례|계산/.test(n)?`<circle cx="16" cy="16" r="11.500"/><path d="M16 4.500V16l9.500 6.500M16 16 6 21.600"/>`:/레이스|자전거|게임/.test(n)?`<circle cx="7.500" cy="21" r="5.500"/><circle cx="24.500" cy="21" r="5.500"/><path d="M7.500 21 12 12h9l3.500 9M12 12l4.500 9H7.500M16.500 21 21 12M20 8h3.500M10 9.500h4M21 12l-1-4"/>`:/수익|상위|순위/.test(n)?`<path d="M4 27.500h24M5.500 27.500V20H12v7.500M12 27.500V13h7v14.500M19 27.500V6h7.500v21.500"/>`:`<path d="M7 16h18M18 9l7 7-7 7"/>`;
 function start(){
   const d=new Date();$('#day').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+'일월화수목금토'[d.getDay()]+'요일';
   mydb=Cloud.makeDb('home',uid);
   mydb.collection('apps').onSnapshot(q=>{apps=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(a.order||0)-(b.order||0));
-    $('#apps').innerHTML=apps.map(a=>`<div class="one"><a class="row" href="${esc(safe(a.url)||'#')}" ${safe(a.url)?.startsWith(location.origin)?'':'target="_blank" rel="noopener noreferrer"'}><span><b>${esc(a.name)}</b><span class="mute small">${esc(a.memo)}</span></span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a><button class="link small" data-a="edit" data-id="${esc(a.id)}" aria-label="${esc(a.name)} 수정">수정</button></div>`).join('')},e=>{console.error(e);toast('자료를 불러오지 못했습니다. 새로고침해 주세요.')})}
+    $('#apps').innerHTML=apps.map(a=>`<div class="one"><a class="row" href="${esc(safe(a.url)||'#')}" ${safe(a.url)?.startsWith(location.origin)?'':'target="_blank" rel="noopener noreferrer"'}><span><b>${esc(a.name)}</b><span class="mute small">${esc(a.memo)}</span></span><svg viewBox="0 0 32 32" aria-hidden="true">${icon(a.name)}</svg></a><button class="link small ed" data-a="edit" data-id="${esc(a.id)}" aria-label="${esc(a.name)} 수정">수정</button></div>`).join('')},e=>{console.error(e);toast('자료를 불러오지 못했습니다. 새로고침해 주세요.')})}
 
 function form(title,html,on,del){const d=$('#dlg');d.innerHTML=`<form method="dialog" novalidate><h2>${esc(title)}</h2>${html}<div class="b">${del?'<button type="button" class="red" id="d-del">삭제</button>':''}<button type="button" id="d-x">닫기</button><button class="main">저장</button></div></form>`;
   $('#d-x').onclick=()=>d.close();if(del)$('#d-del').onclick=()=>{d.close();del()};d.querySelector('form').onsubmit=async e=>{e.preventDefault();try{if(await on()!==false)d.close()}catch(x){console.error(x);toast('저장하지 못했습니다. 다시 눌러 주세요.')}};d.showModal()}
 const ALL='my_docs';
 const A={
  add(){A.edit({dataset:{}})},
+ mode(b){const on=$('#apps').classList.toggle('editing');b.textContent=on?'편집 끝':'편집';b.setAttribute('aria-pressed',on)},
  edit(b){const a=apps.find(x=>x.id===b.dataset.id),v=a||{};form(a?'프로그램 수정':'프로그램 추가',`<label>이름<input id="a-name" value="${esc(v.name)}"></label><label>주소<input id="a-url" inputmode="url" placeholder="https://" value="${esc(v.url)}"></label><label>설명<input id="a-memo" value="${esc(v.memo)}"></label>`,async()=>{const o={name:$('#a-name').value.trim(),url:$('#a-url').value.trim(),memo:$('#a-memo').value.trim(),order:v.order??apps.length+1};if(!o.name||!safe(o.url)||!o.url){toast('이름과 주소를 확인해 주세요.');return false}await mydb.doc('apps/'+(v.id||Date.now().toString(36))).set(o)},a&&(async()=>{try{await mydb.doc('apps/'+a.id).delete();toast('목록에서 지웠습니다.')}catch{toast('지우지 못했습니다.')}}))},
  async backup(){try{const all=[];for(let f=0;;f+=1000){const {data,error}=await sb.from(ALL).select('col,id,data').order('col').order('id').range(f,f+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
    const d=new Date();await Cloud.downloads.save({filename:'빅터박의 작업실 백업 '+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json',data:JSON.stringify({kind:'my-home-backup',docs:all},null,1)});toast(all.length+'건을 백업했습니다.')}catch(e){console.error(e);toast('백업하지 못했습니다.')}},
